@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0f1d" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="UserHub is a simple home page to manage users — add, edit, search, and delete, all stored in an in-memory array.">
+  <title>UserHub · User Directory</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f46e5'/%3E%3Cg fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='11' r='4'/%3E%3Cpath d='M4 26v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1M25 10v7M21.5 13.5h7'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Icon sprite (all icons are stroke-based and inherit currentColor) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-logo" viewBox="0 0 24 24">
+      <path d="M16 21v-1a6 6 0 0 0-6-6H8a6 6 0 0 0-6 6v1"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M19 8v6M16 11h6"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-users" viewBox="0 0 24 24">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24">
+      <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+      <path d="m15 5 4 4"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m20 20-3.5-3.5"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="M18 6 6 18M6 6l12 12"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24">
+      <path d="M3 6h18"/>
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+      <path d="M10 11v6M14 11v6"/>
+    </symbol>
+    <symbol id="icon-alert-triangle" viewBox="0 0 24 24">
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+      <path d="M12 9v4M12 17h.01"/>
+    </symbol>
+    <symbol id="icon-alert-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 8v4M12 16h.01"/>
+    </symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="m8.5 12.5 2.5 2.5 4.5-5"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+      <path d="M21 3v6h-6"/>
+    </symbol>
+    <symbol id="icon-user-plus" viewBox="0 0 24 24">
+      <path d="M15 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20"/>
+      <circle cx="8.5" cy="7" r="4"/>
+      <path d="M19 8v6M16 11h6"/>
+    </symbol>
+    <symbol id="icon-server" viewBox="0 0 24 24">
+      <rect x="2" y="3" width="20" height="8" rx="2"/>
+      <rect x="2" y="13" width="20" height="8" rx="2"/>
+      <path d="M6 7h.01M6 17h.01"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#directory">Skip to user directory</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="UserHub home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#icon-logo"></use></svg>
+        </span>
+        <span class="brand-name">User<span>Hub</span></span>
+      </a>
+      <span class="env-pill">
+        <span class="env-dot" aria-hidden="true"></span>
+        In-memory demo
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>User directory</p>
+        <h1 id="page-title">Your team, <span class="accent">all in one place.</span></h1>
+        <p class="hero-text">Add, edit, search, and remove people from your directory. Simple user management, powered by Node.js and an in-memory array.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-lg" data-action="add-user">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        Add user
+      </button>
+    </section>
+
+    <section class="stats" aria-label="Directory overview">
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--total" aria-hidden="true">
+          <svg class="icon"><use href="#icon-users"></use></svg>
+        </span>
+        <div class="stat-body">
+          <p class="stat-label">Total users</p>
+          <p class="stat-value" data-stat="total">—</p>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--admin" aria-hidden="true">
+          <svg class="icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <div class="stat-body">
+          <p class="stat-label">Admins</p>
+          <p class="stat-value" data-stat="Admin">—</p>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--editor" aria-hidden="true">
+          <svg class="icon"><use href="#icon-pencil"></use></svg>
+        </span>
+        <div class="stat-body">
+          <p class="stat-label">Editors</p>
+          <p class="stat-value" data-stat="Editor">—</p>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon stat-icon--viewer" aria-hidden="true">
+          <svg class="icon"><use href="#icon-eye"></use></svg>
+        </span>
+        <div class="stat-body">
+          <p class="stat-label">Viewers</p>
+          <p class="stat-value" data-stat="Viewer">—</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" id="directory" aria-labelledby="directory-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="directory-title">All users</h2>
+          <p class="panel-subtitle">Search, filter, and manage everyone in the directory.</p>
+        </div>
+        <span class="count-pill" id="count-pill" hidden></span>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <label class="sr-only" for="search-input">Search users</label>
+          <input id="search-input" type="search" placeholder="Search by name or email…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" id="search-clear" aria-label="Clear search" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+          </button>
+        </div>
+        <div class="select-wrap filter-select">
+          <label class="sr-only" for="role-filter">Filter by role</label>
+          <select id="role-filter">
+            <option value="all">All roles</option>
+            <option value="Admin">Admins</option>
+            <option value="Editor">Editors</option>
+            <option value="Viewer">Viewers</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="users-table">
+          <caption class="sr-only">Users in the directory</caption>
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Role</th>
+              <th scope="col">Joined</th>
+              <th scope="col" class="th-actions"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="user-rows">
+            <tr class="state-row">
+              <td class="state-cell" colspan="4">
+                <span class="spinner state-spinner" aria-hidden="true"></span>
+                <p class="state-title">Loading users…</p>
+                <p class="state-text">Fetching the directory from the server.</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-foot">
+        <p class="results-summary" id="results-summary" aria-live="polite">Loading users…</p>
+        <p class="storage-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-server"></use></svg>
+          Stored in memory · resets on restart
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>UserHub — a Node.js + Express demo. No database, just an array.</p>
+  </footer>
+
+  <!-- Add / Edit user -->
+  <dialog id="user-dialog" class="modal" aria-labelledby="user-dialog-title" aria-describedby="user-dialog-desc">
+    <form id="user-form" class="modal-card" novalidate>
+      <div class="modal-head">
+        <div class="modal-title-group">
+          <span class="modal-icon" id="user-dialog-icon" aria-hidden="true">
+            <svg class="icon"><use href="#icon-user-plus"></use></svg>
+          </span>
+          <div>
+            <h2 id="user-dialog-title">Add user</h2>
+            <p id="user-dialog-desc">Fill in the details below to add a new person to the directory.</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn modal-close" id="user-dialog-close" aria-label="Close dialog">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <div class="form-alert" id="form-alert" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg>
+        <span id="form-alert-text"></span>
+      </div>
+
+      <div class="form-body">
+        <div class="field" data-field="name">
+          <label for="name-input">Full name</label>
+          <input id="name-input" name="name" type="text" placeholder="e.g. Maya Patel" maxlength="60" autocomplete="off" aria-describedby="name-error">
+          <p class="field-error" id="name-error" hidden></p>
+        </div>
+
+        <div class="field" data-field="email">
+          <label for="email-input">Email address</label>
+          <input id="email-input" name="email" type="email" placeholder="name@example.com" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="email-error">
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+
+        <div class="field" data-field="role">
+          <label for="role-input">Role</label>
+          <div class="select-wrap">
+            <select id="role-input" name="role" aria-describedby="role-help role-error">
+              <option value="Viewer">Viewer</option>
+              <option value="Editor">Editor</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </div>
+          <p class="field-help" id="role-help">Pick the badge this person will have in the directory.</p>
+          <p class="field-error" id="role-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="user-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="user-submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="user-submit-label">Add user</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete confirmation -->
+  <dialog id="delete-dialog" class="modal modal--sm" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-desc">
+    <div class="modal-card">
+      <div class="delete-body">
+        <span class="delete-icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-trash"></use></svg>
+        </span>
+        <h2 id="delete-dialog-title">Delete user?</h2>
+        <p id="delete-dialog-desc"><strong id="delete-user-name"></strong> will be removed from the directory. This can’t be undone.</p>
+      </div>
+      <div class="modal-foot modal-foot--split">
+        <button type="button" class="btn btn-secondary" id="delete-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="delete-confirm">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="delete-submit-label">Delete user</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

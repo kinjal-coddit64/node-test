@@ -1,14 +1,22 @@
 {
-  "name": "test",
+  "name": "user-crud-in-memory",
   "version": "1.0.0",
-  "main": "index.js",
+  "description": "A single-page user directory with create, read, update, and delete backed by an in-memory array.",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "node",
+    "express",
+    "crud",
+    "in-memory"
+  ],
   "license": "ISC",
-  "description": "",
   "dependencies": {
     "express": "^5.3.0"
   }
